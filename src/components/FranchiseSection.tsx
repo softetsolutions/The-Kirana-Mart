@@ -13,7 +13,8 @@ import franchise from "./assets/supermarket-franchise.jpg"
 import support from "./assets/support.png"
 import verify from "./assets/verify.png"
 import fofo from "./assets/foco-model.jpg"
-
+import { sendMail } from "@/utils/sendMail";
+import { toast } from "sonner";
 const FranchiseSection = () => {
   const cards = [
     { id: 1, title: "Coming Soon" },
@@ -29,6 +30,41 @@ const FranchiseSection = () => {
   { id: 5, name: "Kirana Mart In (Delhi)" },
   { id: 6, name: "Kirana Mart In (Odhisa)" },
 ];
+
+ const [formData, setFormData] = useState({
+      name: "",
+      phone: "",
+      email: "",
+      message: "",
+      area:"",
+      address:"",
+    });
+   const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const templateParams = {
+    from_name: formData.name,
+    from_email: formData.email,
+    phone: formData.phone,
+    message: `
+    Message: ${formData.message}
+    Area: ${formData.area}
+    Address: ${formData.address}
+  `
+  };
+
+  const result = await sendMail(templateParams);
+
+  if (result.success) {
+    
+    toast.success("Message sent! We’ll contact you soon.");
+    setFormData({ name: "", phone: "", email: "", message: "" });
+  } else {
+    console.error("❌ Email failed:", result.error);
+    toast.error("Failed to send message. Try again!");
+  }
+};
+
  
   return (
     <>
@@ -62,13 +98,36 @@ const FranchiseSection = () => {
       <h2 className="text-2xl md:text-3xl font-bold text-center text-green-500 mb-6 leading-tight md:leading-snug">
         Get a Franchise
       </h2>
-      <form className="space-y-4">
-        <input type="text" placeholder="Name" className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
-        <input type="text" placeholder="Mobile Number" className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
-        <input type="email" placeholder="Email" className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
-        <input type="text" placeholder="The area in which you want to open the outlet?" className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
-        <input type="text" placeholder="Address" className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
-        <textarea placeholder="Message" rows="3" className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"></textarea>
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <input type="text" placeholder="Name" 
+         value={formData.name}
+    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400" required/>
+        
+        <input type="tel" placeholder="Mobile Number"
+          value={formData.phone}
+    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+        className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
+        
+        <input type="email" placeholder="Email" 
+         value={formData.email}
+    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+        className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
+        
+        <input type="text" placeholder="The area in which you want to open the outlet?" 
+          value={formData.area}
+    onChange={(e) => setFormData({ ...formData, area: e.target.value })}
+        className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
+        
+        <input type="text" placeholder="Address"
+          value={formData.address}
+    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+        className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"/>
+        
+        <textarea placeholder="Message" rows="3" 
+          value={formData.message}
+    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+        className="w-full px-4 py-3 border border-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"></textarea>
         <button type="submit" className="w-full bg-green-500 text-white font-bold py-3 rounded-md hover:bg-green-600 transition-all">Send</button>
       </form>
     </div>

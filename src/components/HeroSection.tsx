@@ -4,12 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 import supermarketHero from "./assets/supermarket-hero.jpg";
 import AboutSection from "./AboutSection";
 import img from "./assets/process.jpg";
 import InfiniteBrandSlider from "./InfiniteBrandSlider";
-
+import { sendMail } from "@/utils/sendMail";
+import { toast } from "sonner";
 import oneImage from "../components/assets/brandImages/1.png";
 import twoImage from "../components/assets/brandImages/2.png";
 import threeImage from "../components/assets/brandImages/3.png";
@@ -93,7 +93,7 @@ const HeroSection = () => {
     { src: news18IndiaLogo, alt: "News 18 India Logo" },
   ];
 
-  const { toast } = useToast();
+ 
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -110,16 +110,27 @@ const HeroSection = () => {
     "https://www.youtube.com/embed/lX6hbR1LNF2in4wu", // Fixed last link
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    toast({
-      title: "Quote Request Submitted!",
-      description:
-        "We'll contact you within 24 hours with your free consultation.",
-      duration: 5000,
-    });
-    setFormData({ name: "", phone: "", email: "", message: "" });
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const templateParams = {
+    from_name: formData.name,
+    from_email: formData.email,
+    phone: formData.phone,
+    message: formData.message,
   };
+
+  const result = await sendMail(templateParams);
+
+  if (result.success) {
+    
+    toast.success("Message sent! We’ll contact you soon.");
+    setFormData({ name: "", phone: "", email: "", message: "" });
+  } else {
+    console.error("❌ Email failed:", result.error);
+    toast.error("Failed to send message. Try again!");
+  }
+};
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -224,7 +235,7 @@ const HeroSection = () => {
                     </div>
                     <Button
                       type="submit"
-                      className="w-full h-12 bg-gradient-to-r from-primary to-accent hover:shadow-elegant transition-all duration-300 text-lg font-semibold"
+                      className="text-background w-full h-12 bg-gradient-to-r from-primary to-accent hover:shadow-elegant transition-all duration-300 text-lg font-semibold"
                     >
                       Send
                     </Button>

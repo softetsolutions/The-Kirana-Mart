@@ -5,6 +5,9 @@ import { useState } from "react";
 import image from "./assets/supermarket-hero.jpg";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { sendMail } from "@/utils/sendMail";
+import { toast } from "sonner";
+
 
 const ContactSection = () => {
   const contactMethods = [
@@ -45,11 +48,27 @@ const ContactSection = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Handle form submission (API or email)
-    console.log("Form submitted:", formData);
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const templateParams = {
+    from_name: formData.name,
+    from_email: formData.email,
+    phone: formData.phone,
+    message: formData.message,
   };
+
+  const result = await sendMail(templateParams);
+
+  if (result.success) {
+    
+    toast.success("Message sent! We’ll contact you soon.");
+    setFormData({ name: "", phone: "", email: "", message: "" });
+  } else {
+    console.error("❌ Email failed:", result.error);
+    toast.error("Failed to send message. Try again!");
+  }
+};
 
   return (
     <>
@@ -108,7 +127,7 @@ const ContactSection = () => {
         <div className="grid grid-cols-12 gap-12 items-center">
              
           {/* Right: Form */}
-          <div className="col-span-12 lg:col-span-6">
+          <div className="col-span-8 lg:col-span-6">
             <Card className="p-6 lg:p-4 bg-white/95 backdrop-blur-sm shadow-elegant">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <Input
@@ -152,7 +171,7 @@ const ContactSection = () => {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full h-12 bg-gradient-to-r from-primary to-accent hover:shadow-elegant transition-all duration-300 text-lg font-semibold"
+                  className="text-background w-full h-12 bg-gradient-to-r from-primary to-accent hover:shadow-elegant transition-all duration-300 text-lg font-semibold"
                 >
                   Send
                 </Button>
@@ -161,7 +180,7 @@ const ContactSection = () => {
           </div>
 
            {/* Left: Text */}
-          <div className="col-span-12 lg:col-span-6 space-y-6">
+          <div className="col-span-8 lg:col-span-6 space-y-6">
             <h2 className="text-3xl lg:text-4xl font-bold text-primary-glow">
               Connect to Our Experts
             </h2>
